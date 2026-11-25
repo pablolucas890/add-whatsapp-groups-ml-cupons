@@ -21,10 +21,10 @@ O Firefox descarrega a extensão temporária ao reiniciar. Para voltar a usá-la
 
 ## Usar o painel
 
-- Cole uma linha de oferta, como `🎟️ 10% OFF acima de R$199: EXEMPLO10`, ou uma mensagem com `Use o cupom: EXEMPLO10`. Se houver um único código na mensagem, a extensão o envia ao colar.
+- Cole uma linha de oferta, como `🎟️ 10% OFF acima de R$199: EXEMPLO10`, ou uma mensagem com `Use o cupom: EXEMPLO10`. Confira o código extraído e clique em **Adicionar cupom**.
 - Se houver vários códigos, escolha **Adicionar** em uma linha ou o botão com a quantidade de cupons, como **Adicionar 11 cupons**. O envio em lote segue a ordem do WhatsApp, uma vez por código distinto.
-- Para digitar ou colar um código avulso, use **Adicionar cupom** ou `Ctrl+Enter`.
-- Quando o painel pedir login, abra o Mercado Livre e entre na sua conta. Em caso de resultado sem confirmação, consulte **Meus cupons** antes de reenviar.
+- Para digitar ou colar um código avulso, clique em **Adicionar cupom** quando terminar.
+- Quando o painel pedir login, abra o Mercado Livre e entre na sua conta. Se o site não confirmar o envio em cerca de 3 segundos, o painel libera o próximo cupom. Consulte **Meus cupons** antes de reenviar um código sem confirmação.
 
 O painel entrega somente o código ao formulário oficial. O navegador mantém a sessão existente. Não há servidor local, configuração de tokens ou histórico das mensagens. A extensão usa a guia de cupons já aberta na janela. Se precisar abrir uma guia auxiliar, ela fecha essa guia ao terminar, salvo se você estiver usando a guia naquele momento.
 

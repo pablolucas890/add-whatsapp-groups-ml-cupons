@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cupons no Mercado Livre",
-  "version": "1.0.1",
+  "version": "1.0.4",
   "description": "Extraia códigos do WhatsApp e adicione cupons com a sua sessão do Mercado Livre.",
   "minimum_chrome_version": "114",
   "permissions": ["sidePanel", "scripting"],

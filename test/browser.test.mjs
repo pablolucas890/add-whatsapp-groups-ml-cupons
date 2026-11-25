@@ -201,15 +201,20 @@ test(`envia cupons na variante ${variant} em um perfil descartável do Chromium`
     clipboardData.setData('text/plain', ${JSON.stringify(text)});
     document.querySelector('textarea').dispatchEvent(new ClipboardEvent('paste', { clipboardData, cancelable: true }));
   }`);
-  const statusIncludes = (text) => waitForCondition(() => evaluate(
+  const statusIncludes = (text, timeout) => waitForCondition(() => evaluate(
     `document.querySelector('.status').textContent.includes(${JSON.stringify(text)})`,
-  ));
+  ), timeout);
+  const addCoupons = () => evaluate('document.querySelector(".submit").click()');
 
   await paste('Por apenas: R$1.165,50');
   await statusIncludes('Nenhum cupom');
   assert.deepEqual(state.sent, []);
 
   await paste('Use o cupom: CONFIRMADO');
+  assert.equal(await evaluate('document.querySelector(".coupon-code")?.textContent'), 'CONFIRMADO');
+  assert.equal(await evaluate('document.querySelector("textarea").readOnly'), false);
+  assert.deepEqual(state.sent, []);
+  await addCoupons();
   await statusIncludes('Enviando CONFIRMADO');
   await paste('Use o cupom: CONFIRMADO');
   await statusIncludes('CONFIRMADO · Cupom adicionado.');
@@ -222,6 +227,8 @@ test(`envia cupons na variante ${variant} em um perfil descartável do Chromium`
   await paste('RECUSADO');
   assert.deepEqual(state.sent, ['CONFIRMADO']);
   await evaluate('document.querySelector("textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, cancelable: true }))');
+  assert.equal(await evaluate('document.querySelector("textarea").readOnly'), false);
+  await addCoupons();
   await statusIncludes('código é inválido');
   assert.equal(await evaluate('document.querySelector("textarea").value'), 'RECUSADO');
 
@@ -231,7 +238,7 @@ test(`envia cupons na variante ${variant} em um perfil descartável do Chromium`
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   await evaluate('document.querySelector(".coupons button").click()');
   await statusIncludes('PRIMEIRO · Cupom adicionado.');
-  await evaluate('document.querySelector(".submit").click()');
+  await addCoupons();
   await statusIncludes('1 confirmado · 1 recusado.');
   assert.deepEqual(state.sent, ['CONFIRMADO', 'RECUSADO', 'PRIMEIRO', 'RECUSADO', 'SEGUNDO']);
   assert.equal((await send('Target.getTargetInfo', { targetId: couponTabId })).targetInfo.url, `${site}/cupons?meus`);
@@ -239,6 +246,7 @@ test(`envia cupons na variante ${variant} em um perfil descartável do Chromium`
 
   state.signedIn = false;
   await paste('Cupom: PRECISALOGIN');
+  await addCoupons();
   await statusIncludes('Entre na sua conta');
   assert.equal(await evaluate('document.querySelector(".market-link").hidden'), false);
   assert.equal(await evaluate('document.querySelector("textarea").value'), 'Cupom: PRECISALOGIN');
@@ -246,8 +254,18 @@ test(`envia cupons na variante ${variant} em um perfil descartável do Chromium`
 
   state.signedIn = true;
   await paste('Cupom: SEMRETORNO');
-  await waitForCondition(() => evaluate('document.querySelector(".status").textContent.includes("não confirmou o envio")'), 24_000);
+  await addCoupons();
+  await waitForCondition(() => state.sent.includes('SEMRETORNO'));
+  assert.equal(await evaluate('document.querySelector(".submit").disabled'), true);
+  await addCoupons();
+  await statusIncludes('não confirmou o envio', 5_000);
+  assert.equal(await evaluate('document.querySelector(".submit").disabled'), false);
   assert.equal(state.sent.filter((code) => code === 'SEMRETORNO').length, 1);
+
+  await paste('Cupom: PROXIMO');
+  await addCoupons();
+  await statusIncludes('PROXIMO · Cupom adicionado.');
+  assert.equal(state.sent.at(-1), 'PROXIMO');
   assert.equal(await evaluate('location.href'), panelUrl);
   const { targetInfos } = await send('Target.getTargets');
   assert.equal(targetInfos.some((target) => target.url.startsWith(site)), false);

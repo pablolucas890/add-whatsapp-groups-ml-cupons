@@ -3,7 +3,7 @@ import { COUPONS_URL, interactWithCoupons } from './mercado-livre.mjs';
 
 const origin = new URL(COUPONS_URL).origin;
 const formTimeout = 15_000;
-const resultTimeout = 18_000;
+const resultTimeout = 3_000;
 const pollInterval = 300;
 const panelUrl = chrome.runtime.getURL('panel/index.html');
 

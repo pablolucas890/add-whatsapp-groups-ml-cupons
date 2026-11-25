@@ -54,7 +54,7 @@ Os controles compartilham cantos arredondados. Divisórias pontilhadas marcam os
 
 ## Components
 
-A área de texto aceita colagem. Botões nativos enviam um ou vários cupons. A região de status anuncia progresso e resultado por texto e mantém o foco no fluxo de colagem. O atalho `Ctrl+Enter` executa a ação principal.
+A área de texto aceita colagem e mostra os códigos extraídos. O envio de um ou vários cupons começa pela ativação do botão correspondente. A região de status anuncia progresso e resultado por texto e mantém o foco no fluxo de colagem.
 
 ## Do's and Don'ts
 

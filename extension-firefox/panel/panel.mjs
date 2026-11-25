@@ -96,7 +96,6 @@ function readMessage() {
   if (isInvalid) announce('Nenhum cupom encontrado. Confira o texto ou digite o código.', 'error');
   else if (codes.length > 1) announce(`${codes.length} cupons encontrados.`);
   else announce('');
-  return parsed;
 }
 
 async function sendCoupons(selected) {
@@ -155,15 +154,7 @@ field.addEventListener('paste', (event) => {
   if (!text) return;
   event.preventDefault();
   field.value = text;
-  const parsed = readMessage();
-  if (parsed.isMessage && parsed.codes.length === 1) void sendCoupons(parsed.codes);
-});
-
-field.addEventListener('keydown', (event) => {
-  if (event.ctrlKey && event.key === 'Enter' && !event.isComposing) {
-    event.preventDefault();
-    form.requestSubmit();
-  }
+  readMessage();
 });
 
 field.focus();
