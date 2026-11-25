@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cupons no Mercado Livre</title>
+    <link rel="stylesheet" href="panel.css">
+    <script type="module" src="panel.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Cupons</h1>
+        <p>Adicione códigos à sua conta do Mercado Livre.</p>
+      </header>
+
+      <form novalidate>
+        <label for="message">Mensagem ou código</label>
+        <textarea class="resize-none" id="message" rows="4" placeholder="Cole a mensagem do WhatsApp" aria-describedby="message-help" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        <p id="message-help" class="hint">Ao colar uma mensagem com um cupom, o painel envia o código automaticamente.</p>
+
+        <button class="submit" type="submit" disabled>Adicionar cupom</button>
+        <div id="message-status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+        <a class="market-link" target="_blank" rel="noopener noreferrer" hidden>Abrir Mercado Livre</a>
+        <ul id="coupons" class="coupons" aria-label="Cupons encontrados" hidden></ul>
+      </form>
+    </main>
+  </body>
+</html>

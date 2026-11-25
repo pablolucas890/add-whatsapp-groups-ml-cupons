@@ -30,7 +30,7 @@ components:
 
 ## Overview
 
-Painel de trabalho em português brasileiro para colar mensagens e enviar códigos no Chrome. A lista usa linhas pontilhadas de bilhete para evidenciar a passagem da mensagem para os códigos. [Estilos do painel](extension/panel/panel.css)
+Painel de trabalho em português brasileiro para colar mensagens e enviar códigos no Chrome e no Firefox. A lista usa linhas pontilhadas de bilhete para evidenciar a passagem da mensagem para os códigos. [Estilos do painel](extension/panel/panel.css)
 
 ## Colors
 

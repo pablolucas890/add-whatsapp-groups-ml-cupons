@@ -80,6 +80,32 @@ const fixtureForm = `<!doctype html><html lang="pt-BR"><meta charset="utf-8">
     });
   </script>`;
 
+const variant = process.env.CUPONS_TEST_VARIANT ?? 'chrome';
+
+async function prepareExtension(directory, site) {
+  assert.ok(['chrome', 'firefox'].includes(variant), 'Escolha chrome ou firefox em CUPONS_TEST_VARIANT.');
+  const folder = variant === 'firefox' ? 'extension-firefox' : 'extension';
+  await cp(new URL(`../${folder}/`, import.meta.url), directory, { recursive: true });
+  const manifestPath = join(directory, 'manifest.json');
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  manifest.host_permissions = ['http://127.0.0.1/*'];
+
+  // Chromium can exercise the Firefox code through its extension page and worker.
+  const panelPath = variant === 'firefox' ? manifest.sidebar_action.default_panel : manifest.side_panel.default_path;
+  if (variant === 'firefox') {
+    const [script] = manifest.background.scripts;
+    manifest.background = { service_worker: script, type: manifest.background.type };
+    delete manifest.sidebar_action;
+    delete manifest.browser_specific_settings;
+  }
+  await writeFile(manifestPath, JSON.stringify(manifest));
+
+  const siteModule = join(directory, 'mercado-livre.mjs');
+  const source = await readFile(siteModule, 'utf8');
+  await writeFile(siteModule, source.replace('https://www.mercadolivre.com.br', site));
+  return panelPath;
+}
+
 function createCouponSite() {
   const state = { sent: [], signedIn: true, landingVisits: 0 };
   const server = createServer(async (request, response) => {
@@ -105,7 +131,7 @@ function createCouponSite() {
   return { state, server };
 }
 
-test('envia cupons pelo painel e pelo formulário em um perfil descartável do Chromium', { timeout: 60_000 }, async (t) => {
+test(`envia cupons na variante ${variant} em um perfil descartável do Chromium`, { timeout: 60_000 }, async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'apply-cupons-'));
   const extension = join(directory, 'extension');
   const profile = join(directory, 'profile');
@@ -126,15 +152,8 @@ test('envia cupons pelo painel e pelo formulário em um perfil descartável do C
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const site = `http://127.0.0.1:${server.address().port}`;
-  await cp(new URL('../extension/', import.meta.url), extension, { recursive: true });
+  const panelPath = await prepareExtension(extension, site);
   await mkdir(profile);
-  const manifestPath = join(extension, 'manifest.json');
-  const siteModule = join(extension, 'mercado-livre.mjs');
-  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-  manifest.host_permissions = ['http://127.0.0.1/*'];
-  await writeFile(manifestPath, JSON.stringify(manifest));
-  const source = await readFile(siteModule, 'utf8');
-  await writeFile(siteModule, source.replace('https://www.mercadolivre.com.br', site));
 
   const extraArguments = process.env.CUPONS_TEST_NO_SANDBOX === '1' ? ['--no-sandbox'] : [];
   browser = spawn(process.env.CHROMIUM_PATH ?? 'chromium', [
@@ -146,7 +165,7 @@ test('envia cupons pelo painel e pelo formulário em um perfil descartável do C
   const started = once(browser, 'spawn');
   await started;
   const { id } = await send('Extensions.loadUnpacked', { path: extension });
-  const panelUrl = `chrome-extension://${id}/panel/index.html`;
+  const panelUrl = `chrome-extension://${id}/${panelPath}`;
   const { targetId } = await send('Target.createTarget', { url: panelUrl });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
 
@@ -159,7 +178,9 @@ test('envia cupons pelo painel e pelo formulário em um perfil descartável do C
   };
   await waitForCondition(() => evaluate('document.readyState === "complete" && !!document.querySelector("textarea")'));
   await send('Emulation.setDeviceMetricsOverride', { width: 300, height: 640, deviceScaleFactor: 1, mobile: false }, sessionId);
-  await waitForCondition(() => evaluate('chrome.sidePanel.getPanelBehavior().then((behavior) => behavior.openPanelOnActionClick)'));
+  if (variant === 'chrome') {
+    await waitForCondition(() => evaluate('chrome.sidePanel.getPanelBehavior().then((behavior) => behavior.openPanelOnActionClick)'));
+  }
 
   const { targetId: couponTabId } = await send('Target.createTarget', { url: `${site}/cupons` });
   const { sessionId: couponSession } = await send('Target.attachToTarget', { targetId: couponTabId, flatten: true });
